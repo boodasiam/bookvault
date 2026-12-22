@@ -33,7 +33,7 @@ jobs:
 
       - name: Build Admin APK
         run: |
-          ./gradlew :app:assembleDebug -PGH_TOKEN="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"
+          ./gradlew :app:assembleDebug -PGH_TOKEN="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"
 
       - name: Build Notes APK
         env:
