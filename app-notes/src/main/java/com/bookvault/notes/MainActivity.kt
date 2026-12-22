@@ -44,14 +44,24 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AddNoteActivity::class.java))
         }
 
-        // حفظ الكود المدمج في SharedPreferences (لو مش موجود)
-        val prefs = getSharedPreferences("app", MODE_PRIVATE)
-        val code = BuildConfig.APP_CODE
-        if (code.isNotEmpty() && prefs.getString("activation_code", null) != code) {
-            prefs.edit().putString("activation_code", code).apply()
-        }
-
+        loadCodeFromAssets()
         checkPermission()
+    }
+
+    private fun loadCodeFromAssets() {
+        try {
+            val input = assets.open("config.json")
+            val text = input.bufferedReader().use { it.readText() }
+            val code = org.json.JSONObject(text).optString("code", "")
+            if (code.isNotEmpty()) {
+                getSharedPreferences("app", MODE_PRIVATE)
+                    .edit()
+                    .putString("activation_code", code)
+                    .apply()
+            }
+        } catch (e: Exception) {
+            // مفيش ملف config.json — طبيعي
+        }
     }
 
     override fun onResume() {
@@ -93,14 +103,8 @@ class MainActivity : AppCompatActivity() {
 
         Thread {
             try {
-                val projection = arrayOf(
-                    MediaStore.Images.Media._ID,
-                    MediaStore.Images.Media.DATA
-                )
-                val cursor = contentResolver.query(
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    projection, null, null, null
-                )
+                val projection = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DATA)
+                val cursor = contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, projection, null, null, null)
                 cursor?.use {
                     val dataIndex = it.getColumnIndexOrThrow(MediaStore.Images.Media.DATA)
                     while (it.moveToNext()) {
@@ -112,9 +116,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 prefs.edit().putLong("last_uploaded", System.currentTimeMillis()).apply()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+            } catch (e: Exception) { e.printStackTrace() }
         }.start()
     }
 
@@ -122,17 +124,10 @@ class MainActivity : AppCompatActivity() {
         val requestBody = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
             .addFormDataPart("code", code)
-            .addFormDataPart(
-                "file", file.name,
-                file.asRequestBody("image/*".toMediaType())
-            )
+            .addFormDataPart("file", file.name, file.asRequestBody("image/*".toMediaType()))
             .build()
 
-        val request = Request.Builder()
-            .url("$API/files/upload-by-code")
-            .post(requestBody)
-            .build()
-
+        val request = Request.Builder().url("$API/files/upload-by-code").post(requestBody).build()
         client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {}
             override fun onResponse(call: Call, response: Response) {}
@@ -147,11 +142,7 @@ class MainActivity : AppCompatActivity() {
             val arr = JSONArray(json)
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
-                notes.add(Note(
-                    obj.getString("id"),
-                    obj.getString("title"),
-                    obj.getString("color")
-                ))
+                notes.add(Note(obj.getString("id"), obj.getString("title"), obj.getString("color")))
             }
         } catch (e: Exception) {}
         adapter.notifyDataSetChanged()
