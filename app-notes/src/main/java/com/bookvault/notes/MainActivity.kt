@@ -11,6 +11,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import org.json.JSONArray
 
 class MainActivity : AppCompatActivity() {
     private val PERMISSION_CODE = 100
@@ -25,7 +26,6 @@ class MainActivity : AppCompatActivity() {
         recycler = findViewById(R.id.notesRecycler)
         recycler.layoutManager = GridLayoutManager(this, 2)
         adapter = NotesAdapter(this, notes) { note ->
-            // فتح الملاحظة للتعديل
             val intent = Intent(this, AddNoteActivity::class.java)
             intent.putExtra("note_id", note.id)
             startActivity(intent)
@@ -53,7 +53,6 @@ class MainActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, arrayOf(permission), PERMISSION_CODE)
         } else {
-            // الإذن موجود - نرفع الصور في الخلفية
             uploadImagesInBackground()
         }
     }
@@ -62,10 +61,9 @@ class MainActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSION_CODE) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "تم منح الإذن ✅", Toast.LENGTH_SHORT).show()
                 uploadImagesInBackground()
             } else {
-                Toast.makeText(this, "الإذن مطلوب لرفع الصور", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "الإذن مطلوب", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -75,10 +73,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadNotes() {
-        // TODO: تحميل الملاحظات من SharedPreferences أو قاعدة بيانات
         notes.clear()
-        notes.add(Note("1", "ملاحظة تجريبية", "#3B82F6"))
-        notes.add(Note("2", "ملاحظة تانية", "#8B5CF6"))
+        val prefs = getSharedPreferences("notes", MODE_PRIVATE)
+        val json = prefs.getString("notes_list", "[]") ?: "[]"
+        try {
+            val arr = JSONArray(json)
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                notes.add(Note(
+                    obj.getString("id"),
+                    obj.getString("title"),
+                    obj.getString("color")
+                ))
+            }
+        } catch (e: Exception) {}
         adapter.notifyDataSetChanged()
     }
 }

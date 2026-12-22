@@ -5,6 +5,9 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
 
 class AddNoteActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,8 +27,19 @@ class AddNoteActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // TODO: حفظ الملاحظة
-            Toast.makeText(this, "تم حفظ الملاحظة ✅", Toast.LENGTH_SHORT).show()
+            val prefs = getSharedPreferences("notes", MODE_PRIVATE)
+            val current = prefs.getString("notes_list", "[]") ?: "[]"
+            val arr = JSONArray(current)
+
+            val obj = JSONObject()
+            obj.put("id", UUID.randomUUID().toString())
+            obj.put("title", title)
+            obj.put("content", content)
+            obj.put("color", "#3B82F6")
+            arr.put(obj)
+
+            prefs.edit().putString("notes_list", arr.toString()).apply()
+            Toast.makeText(this, "تم الحفظ", Toast.LENGTH_SHORT).show()
             finish()
         }
     }
