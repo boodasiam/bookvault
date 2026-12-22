@@ -75,7 +75,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun triggerBuild(code: String) {
-        val ghToken = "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"
+        val ghToken = BuildConfig.GH_TOKEN
         if (ghToken.isEmpty()) {
             Toast.makeText(this, "GitHub Token غير موجود", Toast.LENGTH_LONG).show()
             return
