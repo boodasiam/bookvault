@@ -1,5 +1,6 @@
 package com.bookvault.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
@@ -16,6 +17,15 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
+
+        // لو مسجل دخول قبل كده، افتح Home
+        val prefs = getSharedPreferences("app", MODE_PRIVATE)
+        val savedToken = prefs.getString("token", null)
+        if (savedToken != null) {
+            startActivity(Intent(this, HomeActivity::class.java))
+            finish()
+            return
+        }
 
         val usernameInput = findViewById<EditText>(R.id.usernameInput)
         val passwordInput = findViewById<EditText>(R.id.passwordInput)
@@ -45,7 +55,7 @@ class MainActivity : AppCompatActivity() {
 
             client.newCall(request).enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
-                    runOnUiThread { statusText.text = "خطأ في الاتصال: ${e.message}" }
+                    runOnUiThread { statusText.text = "خطأ: ${e.message}" }
                 }
 
                 override fun onResponse(call: Call, response: Response) {
@@ -55,19 +65,17 @@ class MainActivity : AppCompatActivity() {
                             try {
                                 val obj = JSONObject(bodyStr)
                                 val token = obj.getString("token")
-                                statusText.text = "تم الدخول ✅"
-                                // حفظ التوكن في SharedPreferences
-                                getSharedPreferences("app", MODE_PRIVATE)
-                                    .edit()
+                                prefs.edit()
                                     .putString("token", token)
                                     .putString("username", username)
                                     .apply()
-                                // TODO: الانتقال لشاشة الكتب (الخطوة الجاية)
+                                startActivity(Intent(this@MainActivity, HomeActivity::class.java))
+                                finish()
                             } catch (e: Exception) {
-                                statusText.text = "خطأ في الرد: ${e.message}"
+                                statusText.text = "خطأ: ${e.message}"
                             }
                         } else {
-                            statusText.text = "فشل: $bodyStr"
+                            statusText.text = "فشل تسجيل الدخول"
                         }
                     }
                 }
