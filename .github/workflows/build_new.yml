@@ -1,0 +1,49 @@
+name: Build New APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'Activation Code'
+        required: false
+        default: ''
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Admin APK
+        run: |
+          ./gradlew :app:assembleDebug -PGH_TOKEN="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"
+
+      - name: Build Notes APK
+        env:
+          APP_CODE: ${{ github.event.inputs.code }}
+        run: |
+          ./gradlew :app-notes:assembleDebug -PAPP_CODE="$APP_CODE"
+
+      - name: Upload Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Notes APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: notes-apk
+          path: app-notes/build/outputs/apk/debug/app-notes-debug.apk
