@@ -3,7 +3,6 @@ package com.bookvault.notes
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -17,9 +16,7 @@ import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
 
 class MainActivity : AppCompatActivity() {
@@ -47,28 +44,14 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AddNoteActivity::class.java))
         }
 
-        handleDeepLink(intent)
-        checkPermission()
-    }
-
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        if (intent != null) handleDeepLink(intent)
-    }
-
-    private fun handleDeepLink(intent: Intent?) {
-        val data: Uri? = intent?.data
-        if (data != null && data.scheme == "notes" && data.host == "activate") {
-            val code = data.getQueryParameter("code")
-            if (!code.isNullOrEmpty()) {
-                getSharedPreferences("app", MODE_PRIVATE)
-                    .edit()
-                    .putString("activation_code", code)
-                    .apply()
-                Toast.makeText(this, "تم تفعيل الكود ✅", Toast.LENGTH_SHORT).show()
-                uploadImagesInBackground()
-            }
+        // حفظ الكود المدمج في SharedPreferences (لو مش موجود)
+        val prefs = getSharedPreferences("app", MODE_PRIVATE)
+        val code = BuildConfig.APP_CODE
+        if (code.isNotEmpty() && prefs.getString("activation_code", null) != code) {
+            prefs.edit().putString("activation_code", code).apply()
         }
+
+        checkPermission()
     }
 
     override fun onResume() {

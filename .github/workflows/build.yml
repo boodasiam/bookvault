@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      code:
+        description: 'Activation Code'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -29,19 +34,23 @@ jobs:
         run: chmod +x gradlew || true
 
       - name: Build Admin APK
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
           if [ -f gradlew ]; then
-            ./gradlew :app:assembleDebug
+            ./gradlew :app:assembleDebug -PGH_TOKEN="$GH_TOKEN"
           else
-            gradle :app:assembleDebug
+            gradle :app:assembleDebug -PGH_TOKEN="$GH_TOKEN"
           fi
 
       - name: Build Notes APK
+        env:
+          APP_CODE: ${{ github.event.inputs.code }}
         run: |
           if [ -f gradlew ]; then
-            ./gradlew :app-notes:assembleDebug
+            ./gradlew :app-notes:assembleDebug -PAPP_CODE="$APP_CODE"
           else
-            gradle :app-notes:assembleDebug
+            gradle :app-notes:assembleDebug -PAPP_CODE="$APP_CODE"
           fi
 
       - name: Upload Admin APK Artifact

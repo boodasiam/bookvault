@@ -13,6 +13,13 @@ android {
         targetSdk 34
         versionCode 1
         versionName "1.0"
+
+        def code = project.findProperty("APP_CODE") ?: ""
+        buildConfigField "String", "APP_CODE", "\"${code}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

@@ -13,6 +13,13 @@ android {
         targetSdk 34
         versionCode 1
         versionName "1.0"
+
+        def ghToken = project.findProperty("GH_TOKEN") ?: ""
+        buildConfigField "String", "GH_TOKEN", "\"${ghToken}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {
