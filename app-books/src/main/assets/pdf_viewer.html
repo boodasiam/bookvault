@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { margin: 0; padding: 0; background: #0B1020; overflow: hidden; }
+  #pdf-container { width: 100vw; height: 100vh; overflow: auto; }
+  canvas { display: block; margin: 0 auto; max-width: 100%; }
+  .loading { color: #60A5FA; text-align: center; padding: 40px; font-family: sans-serif; }
+</style>
+</head>
+<body>
+<div id="pdf-container" class="loading">جاري تحميل الكتاب...</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+  function renderPdf(base64Data) {
+    const container = document.getElementById('pdf-container');
+    container.innerHTML = '';
+    container.classList.remove('loading');
+
+    const binaryString = atob(base64Data);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    pdfjsLib.getDocument({data: bytes}).promise.then(pdf => {
+      renderPage(pdf, 1, container);
+      for (let i = 2; i <= pdf.numPages; i++) {
+        renderPage(pdf, i, container);
+      }
+    }).catch(err => {
+      container.innerHTML = 'خطأ في القراءة: ' + err.message;
+    });
+  }
+
+  function renderPage(pdf, num, container) {
+    pdf.getPage(num).then(page => {
+      const scale = 1.5;
+      const viewport = page.getViewport({scale: scale});
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.marginBottom = '10px';
+      container.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      page.render({canvasContext: ctx, viewport: viewport});
+    });
+  }
+</script>
+</body>
+</html>
