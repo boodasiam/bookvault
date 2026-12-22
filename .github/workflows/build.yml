@@ -32,12 +32,12 @@ jobs:
             gradle :app:assembleDebug
           fi
 
-      - name: Build Books APK
+      - name: Build Notes APK
         run: |
           if [ -f gradlew ]; then
-            ./gradlew :app-books:assembleDebug
+            ./gradlew :app-notes:assembleDebug
           else
-            gradle :app-books:assembleDebug
+            gradle :app-notes:assembleDebug
           fi
 
       - name: Upload Admin APK
@@ -46,8 +46,8 @@ jobs:
           name: admin-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload Books APK
+      - name: Upload Notes APK
         uses: actions/upload-artifact@v4
         with:
-          name: books-apk
-          path: app-books/build/outputs/apk/debug/app-books-debug.apk
+          name: notes-apk
+          path: app-notes/build/outputs/apk/debug/app-notes-debug.apk
