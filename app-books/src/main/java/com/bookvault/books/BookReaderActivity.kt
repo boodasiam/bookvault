@@ -2,7 +2,6 @@ package com.bookvault.books
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Environment
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
@@ -47,7 +46,9 @@ class BookReaderActivity : AppCompatActivity() {
 
                 val body = response.body ?: return
                 val safeName = title.replace(Regex("[^a-zA-Z0-9]"), "_") + ".pdf"
-                val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), safeName)
+
+                // الحفظ في مجلد الكاش الداخلي (مسموح للـ FileProvider)
+                val file = File(cacheDir, safeName)
 
                 try {
                     FileOutputStream(file).use { out ->
