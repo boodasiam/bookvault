@@ -1,26 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cardContainer"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="8dp"
-    android:layout_margin="6dp">
+    android:padding="10dp"
+    android:layout_margin="8dp">
 
-    <View
-        android:id="@+id/bookCover"
+    <ImageView
+        android:id="@+id/bookCoverImage"
         android:layout_width="match_parent"
-        android:layout_height="140dp"
-        android:background="#3B82F6"
-        android:layout_marginBottom="8dp"/>
+        android:layout_height="160dp"
+        android:scaleType="centerCrop"
+        android:background="#141B2D"
+        android:clipToOutline="true"/>
 
     <TextView
         android:id="@+id/bookTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="#FFFFFF"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         android:maxLines="2"
-        android:gravity="center"/>
+        android:gravity="center"
+        android:layout_marginTop="8dp"/>
 </LinearLayout>

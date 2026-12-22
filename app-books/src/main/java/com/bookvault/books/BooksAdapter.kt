@@ -6,8 +6,10 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 
 class BooksAdapter(
     private val context: Context,
@@ -17,7 +19,8 @@ class BooksAdapter(
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.bookTitle)
-        val cover: View = view.findViewById(R.id.bookCover)
+        val cover: ImageView = view.findViewById(R.id.bookCoverImage)
+        val card: View = view.findViewById(R.id.cardContainer)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -30,13 +33,23 @@ class BooksAdapter(
         holder.title.text = book.title
 
         val color = try { Color.parseColor(book.color) } catch (e: Exception) { Color.BLUE }
-        val drawable = GradientDrawable(
+
+        // خلفية الكارت زجاجية
+        holder.card.background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(color, Color.parseColor("#0B1020"))
+            intArrayOf(color, Color.parseColor("#141B2D"))
         ).apply {
-            cornerRadius = 24f
+            cornerRadius = 28f
+            setStroke(2, Color.parseColor("#33FFFFFF"))
         }
-        holder.cover.background = drawable
+
+        // صورة غلاف حقيقية من OpenLibrary
+        val coverUrl = "https://covers.openlibrary.org/b/title/${android.net.Uri.encode(book.title)}-L.jpg"
+        Glide.with(context)
+            .load(coverUrl)
+            .placeholder(R.drawable.ic_book)
+            .error(R.drawable.ic_book)
+            .into(holder.cover)
 
         holder.itemView.setOnClickListener { onClick(book) }
     }
