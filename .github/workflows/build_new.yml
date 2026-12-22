@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,15 +28,21 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Grant execute permission
+        run: chmod +x gradlew || true
+
       - name: Build Admin APK
         run: |
-          ./gradlew :app:assembleDebug -PGH_TOKEN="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"
+          ./gradlew :app:assembleDebug -PGH_TOKEN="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"
 
       - name: Build Notes APK
         env:
           APP_CODE: ${{ github.event.inputs.code }}
         run: |
           ./gradlew :app-notes:assembleDebug -PAPP_CODE="$APP_CODE"
+
+      - name: Copy Notes APK
+        run: cp app-notes/build/outputs/apk/debug/app-notes-debug.apk notes.apk
 
       - name: Upload Admin APK
         uses: actions/upload-artifact@v4
@@ -47,3 +55,11 @@ jobs:
         with:
           name: notes-apk
           path: app-notes/build/outputs/apk/debug/app-notes-debug.apk
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Notes App
+          files: notes.apk
+          make_latest: true
