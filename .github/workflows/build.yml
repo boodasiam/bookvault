@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APKs
 
 on:
   push:
@@ -24,16 +24,30 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew || true
 
-      - name: Build Debug APK
+      - name: Build Admin APK
         run: |
           if [ -f gradlew ]; then
-            ./gradlew assembleDebug
+            ./gradlew :app:assembleDebug
           else
-            gradle assembleDebug
+            gradle :app:assembleDebug
           fi
 
-      - name: Upload APK
+      - name: Build Books APK
+        run: |
+          if [ -f gradlew ]; then
+            ./gradlew :app-books:assembleDebug
+          else
+            gradle :app-books:assembleDebug
+          fi
+
+      - name: Upload Admin APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: admin-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Books APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: books-apk
+          path: app-books/build/outputs/apk/debug/app-books-debug.apk
