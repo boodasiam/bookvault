@@ -34,7 +34,6 @@ class BooksAdapter(
 
         val color = try { Color.parseColor(book.color) } catch (e: Exception) { Color.BLUE }
 
-        // خلفية الكارت زجاجية
         holder.card.background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(color, Color.parseColor("#141B2D"))
@@ -43,7 +42,6 @@ class BooksAdapter(
             setStroke(2, Color.parseColor("#33FFFFFF"))
         }
 
-        // صورة غلاف حقيقية من OpenLibrary
         val coverUrl = "https://covers.openlibrary.org/b/title/${android.net.Uri.encode(book.title)}-L.jpg"
         Glide.with(context)
             .load(coverUrl)
