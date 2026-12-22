@@ -38,7 +38,7 @@ class BookReaderActivity : AppCompatActivity() {
         client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 runOnUiThread {
-                    Toast.makeText(this@BookReaderActivity, "فشل التحميل", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@BookReaderActivity, "فشل التحميل: ${e.message}", Toast.LENGTH_LONG).show()
                     finish()
                 }
             }
@@ -52,7 +52,20 @@ class BookReaderActivity : AppCompatActivity() {
                     return
                 }
 
+                val contentType = response.header("Content-Type") ?: ""
                 val bytes = response.body?.bytes() ?: return
+
+                val isPdf = bytes.size > 4 && bytes[0] == '%'.toByte() && bytes[1] == 'P'.toByte() && bytes[2] == 'D'.toByte() && bytes[3] == 'F'.toByte()
+
+                if (!isPdf) {
+                    val preview = String(bytes, 0, minOf(bytes.size, 200))
+                    runOnUiThread {
+                        Toast.makeText(this@BookReaderActivity, "الملف مش PDF!\nContent-Type: $contentType\nPreview: $preview", Toast.LENGTH_LONG).show()
+                        finish()
+                    }
+                    return
+                }
+
                 val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
                 runOnUiThread {
