@@ -1,6 +1,8 @@
 package com.bookvault.app
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -30,8 +32,6 @@ class FilesAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val file = files[position]
-
-        // طلب رابط التحميل من الـ API
         val request = Request.Builder()
             .url("$api/files/${file.id}")
             .header("Authorization", "Bearer $token")
@@ -39,12 +39,11 @@ class FilesAdapter(
 
         client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: java.io.IOException) {}
-
             override fun onResponse(call: Call, response: Response) {
                 val body = response.body?.string() ?: return
                 try {
                     val url = JSONObject(body).getString("url")
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    Handler(Looper.getMainLooper()).post {
                         Glide.with(context).load(url).into(holder.image)
                     }
                 } catch (e: Exception) {}
