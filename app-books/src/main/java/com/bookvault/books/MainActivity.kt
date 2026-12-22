@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
 
         Handler(Looper.getMainLooper()).postDelayed({
             checkPermission()
-        }, 1500)
+        }, 2000)
     }
 
     private fun checkPermission() {
